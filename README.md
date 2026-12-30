@@ -1,12 +1,21 @@
 # 齐斯桌面宠物
 
-跨平台桌面宠物「齐斯」，使用 Python 3.11 + PyQt5 编写，**同一套代码支持 Windows 和 macOS**。
+桌面宠物「齐斯」，使用 Python 3.11 + PyQt5 编写。
+须知：本人第一次制作相关类型的程序，若遇bug，欢迎反馈。
 
 - Windows 10 / 11（64 位）
 - macOS（Intel / Apple Silicon 本机构建）
 - 程序名：齐斯桌面宠物
 - 版本：1.0.0
 - 图标：由 `normal.jpg` 生成 `normal.ico` / `normal.icns`
+
+##声明
+- 原作：《无限诡异游戏》
+- 原作发布平台：起点中文网
+- 角色：齐斯/司契
+- 文案：墨子疯
+- 绘图：你不睡觉的嘛（画加）
+- 代码：Deepseek、墨子疯
 
 ## 功能
 
@@ -125,4 +134,6 @@ normal.icns            macOS 程序图标
 
 - Windows 与 macOS 共用同一套核心代码，通过 `sys.platform` / `os.name` 做平台分支。
 - 如需在 GitHub Actions 或其他 CI 上云端构建，可以基于现有的 `build_windows.bat` / `build_macos.sh` 添加 workflow。
+- 有任何需求可自行下载添加DLC等
 - 仓库没有附带许可证文件；如需公开发布，请自行补充授权/使用说明。
+- 齐斯生日快乐！
