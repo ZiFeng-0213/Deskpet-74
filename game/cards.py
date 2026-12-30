@@ -1,0 +1,53 @@
+# -*- coding: utf-8 -*-
+"""22 张牌的静态数据。改牌面、改台词只改这个文件。"""
+
+# effect 是引擎里的效果 id；text 是给玩家看的卡面说明。
+CARDS = [
+    {"id": 0, "name": "规则", "points": 0, "effect": "rule",
+     "text": "随机变成另一张牌，并把它的复制加入你的手牌。"},
+    {"id": 1, "name": "众神之主", "points": 6, "effect": "take_field",
+     "text": "获得对方战线上的随机一张卡牌。"},
+    {"id": 2, "name": "时空之主", "points": 4, "effect": "swap_hands",
+     "text": "手牌互换。"},
+    {"id": 3, "name": "生息之主", "points": 4, "effect": "clear_lines",
+     "text": "清空所有战线牌。"},
+    {"id": 4, "name": "灵魂主宰", "points": 3, "effect": "undo_last",
+     "text": "清除对方上一次行动。"},
+    {"id": 5, "name": "命运主宰", "points": 4, "effect": "effect_replace",
+     "text": "卡牌效果替换为你的随机一张手牌，点数不变；若无手牌，本牌无效果。"},
+    {"id": 6, "name": "死亡主宰", "points": 5, "effect": "explode",
+     "text": "本牌放入战线上可以「自爆」，清除战线上随机一张卡牌。"},
+    {"id": 7, "name": "瞑目独裁者", "points": 4, "effect": "take_hand",
+     "text": "获得对方一张随机手牌。"},
+    {"id": 8, "name": "空想演说家", "points": 4, "effect": "coin",
+     "text": "抛硬币，正面则点数＋5，反面则点数－5。"},
+    {"id": 9, "name": "堕落救世主", "points": 5, "effect": "savior",
+     "text": "结束行动；对手若在一回合内取胜则对手胜，否则你胜。仅剩一条战线时可用。被摧毁或被夺走则效果作废。"},
+    {"id": 10, "name": "愚人欺诈师", "points": 0, "effect": "trickster",
+     "text": "本牌无点数，结算时获得你当下随机一张手牌的点数。"},
+    {"id": 11, "name": "黑暗审判者", "points": 2, "effect": "sinner",
+     "text": "对面随机一张牌标为「罪人」，若它在游戏结束前落入弃牌堆，你获胜。"},
+    {"id": 12, "name": "末日预言家", "points": 3, "effect": "doomsday",
+     "text": "你与对方的所有战场牌点数－2，不包括【末日预言家】。"},
+    {"id": 13, "name": "猩红主祭", "points": 0, "effect": "scarlet",
+     "text": "在战场上的每一回合将获得你战场牌数量的点数。"},
+    {"id": 14, "name": "灾厄主祭", "points": 1, "effect": "calamity",
+     "text": "摧毁对方一张战场牌并获得其点数。"},
+    {"id": 15, "name": "永生巫祭", "points": 3, "effect": "immortal",
+     "text": "此卡牌点数不会产生变动。"},
+    {"id": 16, "name": "人形邪祟", "points": 1, "effect": "steal_points",
+     "text": "「偷走」同战线随机一张牌的点数加在自己身上。"},
+    {"id": 17, "name": "禁忌学者", "points": 0, "effect": "scholar",
+     "text": "出牌时获得你弃牌堆中总点数的一半的点数。"},
+    {"id": 18, "name": "亡灵牧者", "points": 4, "effect": "necromancer",
+     "text": "从弃牌堆随机获得一张卡牌，不进行重新结算。"},
+    {"id": 19, "name": "鸟嘴医生", "points": 3, "effect": "beak",
+     "text": "你的总点数成为对手点数－你的手牌数量，不计入【鸟嘴医生】。"},
+    {"id": 20, "name": "绝望编剧", "points": 3, "effect": "playwright",
+     "text": "可以看到对方当前的手牌，仅一次。"},
+    {"id": 21, "name": "罪恶", "points": 0, "effect": "sin",
+     "text": "你随机获得一张对手手牌的复制，不包括规则。"},
+]
+
+BY_NAME = {c["name"]: c for c in CARDS}
+BY_EFFECT = {c["effect"]: c for c in CARDS}
