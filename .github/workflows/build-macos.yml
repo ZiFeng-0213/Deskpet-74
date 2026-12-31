@@ -1,0 +1,45 @@
+name: Build macOS DMG
+
+on:
+  workflow_dispatch:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build app and DMG
+        run: |
+          chmod +x build_macos.sh
+          ./build_macos.sh
+
+      - name: Show build output
+        run: |
+          ls -lh dist
+
+      - name: Upload DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: qisi-desktop-pet-${{ matrix.arch }}
+          path: dist/齐斯桌面宠物.dmg
+          if-no-files-found: error
