@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
 """碎纸机：把文件移到回收站，或永久删除。只处理普通文件，不递归文件夹。"""
 import ctypes
+import datetime
 import os
 import shutil
 import sys
+import urllib.parse
 
 
 def _win_recycle_bin(path):
@@ -70,6 +72,51 @@ def _mac_trash(path):
         return "文件还在，可能被占用"
     return None
 
+
+def _linux_trash(path):
+    """Linux：按 XDG 规范移动到 ~/.local/share/Trash，并写入 .trashinfo。"""
+    data_home = os.environ.get("XDG_DATA_HOME") or os.path.join(
+        os.path.expanduser("~"), ".local", "share")
+    trash_dir = os.path.join(data_home, "Trash")
+    files_dir = os.path.join(trash_dir, "files")
+    info_dir = os.path.join(trash_dir, "info")
+    try:
+        os.makedirs(files_dir, exist_ok=True)
+        os.makedirs(info_dir, exist_ok=True)
+    except OSError as e:
+        return str(e)
+
+    base = os.path.basename(path)
+    stem, ext = os.path.splitext(base)
+    target = os.path.join(files_dir, base)
+    i = 1
+    while os.path.exists(target) or os.path.exists(
+            os.path.join(info_dir, os.path.basename(target) + ".trashinfo")):
+        target = os.path.join(files_dir, "%s %d%s" % (stem, i, ext))
+        i += 1
+    try:
+        shutil.move(path, target)
+    except Exception as e:
+        return str(e)
+
+    info_path = os.path.join(info_dir, os.path.basename(target) + ".trashinfo")
+    try:
+        with open(info_path, "w", encoding="utf-8") as f:
+            f.write("[Trash Info]\n")
+            f.write("Path=%s\n" % urllib.parse.quote(os.path.abspath(path), safe="/"))
+            f.write("DeletionDate=%s\n" % datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%S"))
+    except OSError:
+        try:
+            shutil.move(target, path)
+        except Exception:
+            pass
+        return "写入回收站信息失败"
+
+    if os.path.exists(path):
+        return "文件还在，可能被占用"
+    return None
+
+
 def move_to_recycle_bin(path):
     """把文件移到系统回收站。成功返回 None，失败返回错误文本。"""
     path = os.path.abspath(path)
@@ -81,6 +128,8 @@ def move_to_recycle_bin(path):
         return _win_recycle_bin(path)
     if sys.platform == "darwin":
         return _mac_trash(path)
+    if sys.platform.startswith("linux"):
+        return _linux_trash(path)
     try:
         from PyQt5.QtCore import QFile
         res = QFile.moveToTrash(path)

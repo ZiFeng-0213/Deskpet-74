@@ -30,10 +30,19 @@ def _mac_app_support_dir():
         os.path.expanduser("~"), "Library", "Application Support", APP_NAME)
 
 
+def _linux_data_dir():
+    """Linux 的 XDG 数据目录。"""
+    base = os.environ.get("XDG_DATA_HOME") or os.path.join(
+        os.path.expanduser("~"), ".local", "share")
+    return os.path.join(base, APP_NAME)
+
+
 def data_root():
-    """账号 / 设置等数据的根目录。Windows 放在程序目录，macOS 放在 Application Support。"""
+    """账号 / 设置等数据的根目录。"""
     if sys.platform == "darwin":
         return _mac_app_support_dir()
+    if sys.platform.startswith("linux"):
+        return _linux_data_dir()
     return app_dir()
 
 
@@ -41,6 +50,8 @@ def music_dir():
     """音乐播放器使用的 music 文件夹。"""
     if sys.platform == "darwin":
         folder = os.path.join(_mac_app_support_dir(), "music")
+    elif sys.platform.startswith("linux"):
+        folder = os.path.join(_linux_data_dir(), "music")
     else:
         folder = os.path.join(app_dir(), "music")
     try:

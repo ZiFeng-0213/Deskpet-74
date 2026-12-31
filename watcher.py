@@ -97,6 +97,27 @@ MAC_APP_ALIASES = {
     "finder": "explorer.exe",
 }
 
+# Linux 进程名 / WM_CLASS -> 上面的分类表
+LINUX_APP_ALIASES = {
+    "code": "code.exe", "code-insiders": "code.exe", "codium": "code.exe",
+    "google-chrome": "chrome.exe", "google-chrome-stable": "chrome.exe",
+    "chromium": "chrome.exe", "chromium-browser": "chrome.exe",
+    "firefox": "firefox.exe", "firefox-esr": "firefox.exe",
+    "brave-browser": "brave.exe", "microsoft-edge": "msedge.exe",
+    "spotify": "spotify.exe", "steam": "steam.exe",
+    "nautilus": "explorer.exe", "dolphin": "explorer.exe",
+    "nemo": "explorer.exe", "thunar": "explorer.exe",
+    "gnome-terminal-server": "terminal", "gnome-terminal": "terminal",
+    "konsole": "terminal", "alacritty": "terminal", "kitty": "terminal",
+    "wezterm": "terminal", "xterm": "terminal",
+    "wechat": "wechat.exe", "weixin": "wechat.exe",
+    "telegram-desktop": "telegram.exe", "discord": "discord.exe",
+    "vlc": "vlc.exe", "mpv": "vlc.exe", "totem": "vlc.exe",
+    "soffice.bin": "winword.exe", "soffice": "winword.exe",
+    "gimp": "photoshop.exe", "inkscape": "illustrator.exe",
+    "krita": "krita.exe", "blender": "blender.exe",
+}
+
 # 浏览器标题里出现这些词，就当你在那个网站
 SITE_KEY_NAMES = {
     "bilibili", "youtube", "zhihu", "weibo", "xhs", "github",
@@ -244,12 +265,76 @@ def _foreground_macos():
     return _mac_exe_for(name), title, _mac_idle_seconds(), 0
 
 
+def _linux_exe_for(name):
+    low = (name or "").strip().lower()
+    if not low:
+        return ""
+    if low in LINUX_APP_ALIASES:
+        return LINUX_APP_ALIASES[low]
+    for suffix in (".desktop",):
+        if low.endswith(suffix):
+            low = low[:-len(suffix)]
+    return LINUX_APP_ALIASES.get(low, low)
+
+
+def _linux_idle_seconds():
+    raw = _mac_run_text(["xprintidle"], timeout=0.8)
+    if not raw:
+        return 0.0
+    try:
+        return max(0.0, int(raw.strip()) / 1000.0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _linux_foreground():
+    """X11：用 xprop 读取活动窗口标题 / PID，再查 /proc 里的进程名。"""
+    idle = _linux_idle_seconds()
+    if not os.environ.get("DISPLAY"):
+        return "", "", idle, 0
+    root = _mac_run_text(["xprop", "-root", "_NET_ACTIVE_WINDOW"], timeout=1.2)
+    m = re.search(r"window id #\s*(0x[0-9a-fA-F]+)", root or "")
+    if not m:
+        return "", "", idle, 0
+    wid = m.group(1)
+    props = _mac_run_text([
+        "xprop", "-id", wid,
+        "_NET_WM_NAME", "WM_NAME", "_NET_WM_PID", "WM_CLASS",
+    ], timeout=1.2)
+    title = ""
+    tm = re.search(r'_NET_WM_NAME\([^)]*\)\s*=\s*"(.*)"', props or "")
+    if not tm:
+        tm = re.search(r'WM_NAME\([^)]*\)\s*=\s*"(.*)"', props or "")
+    if tm:
+        title = tm.group(1).replace('\\"', '"').replace("\\\\", "\\")
+
+    pid = 0
+    pm = re.search(r'_NET_WM_PID\([^)]*\)\s*=\s*(\d+)', props or "")
+    if pm:
+        pid = int(pm.group(1))
+
+    exe = ""
+    if pid:
+        try:
+            comm = open("/proc/%d/comm" % pid, encoding="utf-8", errors="ignore").read().strip()
+            exe = _linux_exe_for(comm)
+        except OSError:
+            pass
+    if not exe:
+        cm = re.search(r'WM_CLASS\([^)]*\)\s*=\s*"([^"]*)",\s*"([^"]*)"', props or "")
+        if cm:
+            exe = _linux_exe_for(cm.group(2) or cm.group(1))
+    return exe, title, idle, pid
+
+
 def foreground():
     """返回 (exe 名, 窗口标题, 空闲秒数, 进程号)。"""
     if sys.platform == "win32":
         return _foreground_windows()
     if sys.platform == "darwin":
         return _foreground_macos()
+    if sys.platform.startswith("linux"):
+        return _linux_foreground()
     return "", "", 0.0, 0
 
 

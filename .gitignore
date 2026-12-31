@@ -7,6 +7,7 @@ __pycache__/
 *.py[cod]
 .venv/
 .venv-mac/
+.venv-linux/
 venv/
 
 # 构建产物
