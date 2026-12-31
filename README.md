@@ -7,7 +7,7 @@
 - Linux（X11 桌面，自打包 tar.gz / .deb）
 - 程序名：齐斯桌面宠物
 - 版本：1.0.0
-- 图标：由 `normal.jpg` 生成 `normal.ico` / `normal.icns` / `normal.png`
+- 图源：感谢画师“你不睡觉的嘛”绘制
 
 ## 功能
 
